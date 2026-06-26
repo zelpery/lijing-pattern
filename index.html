@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>黎锦·纹样设计 · 走针步骤</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; }
+        body {
+            margin: 0; min-height: 100vh; background: #2e241e;
+            display: flex; align-items: center; justify-content: center; padding: 8px;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        .master-container {
+            display: flex; width: 100%; max-width: 1600px; height: 96vh; min-height: 650px;
+            background: #fdfbf7; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            overflow: hidden; border: 1px solid #a1887f;
+        }
+        .canvas-section {
+            flex: 2.2; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+            background: #f3ede5; padding: 8px 8px 4px; border-right: 2px solid #bcaaa4;
+            position: relative; overflow: hidden;
+        }
+        .canvas-wrapper {
+            display: flex; justify-content: center; align-items: center; width: 100%;
+            flex: 1; min-height: 0;
+        }
+        canvas {
+            display: block; max-width: 100%; max-height: 100%; width: auto; height: auto;
+            border: 3px solid #3e2723; border-radius: 12px; background: #fcf9f2;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); cursor: crosshair;
+        }
+        .edit-toolbar {
+            display: flex; gap: 4px; margin-top: 4px; margin-bottom: 2px;
+            flex-wrap: wrap; justify-content: center; align-items: center;
+        }
+        .tool-btn {
+            background: #5d4037; border: none; border-radius: 24px; padding: 5px 10px;
+            font-size: 0.75rem; font-weight: bold; color: white; cursor: pointer;
+            box-shadow: 0 2px 3px rgba(0,0,0,0.2); border: 1px solid #795548;
+            white-space: nowrap;
+        }
+        .tool-btn.active { background: #b71c1c; border-color: #d32f2f; }
+        .tool-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .submode-group { display: flex; gap: 3px; margin: 0 3px; }
+        .submode-btn { background: #8d6e63; padding: 5px 8px; font-size: 0.7rem; }
+        .submode-btn.active { background: #b71c1c; }
+        .length-selector { margin: 0 6px; display: flex; align-items: center; gap: 3px; }
+        .length-selector select {
+            padding: 4px 6px; border-radius: 16px; border: 1px solid #bcaaa4;
+            background: #fcf9f2; font-weight: bold; font-size: 0.75rem;
+        }
+        .control-section {
+            flex: 1.2; display: flex; flex-direction: column; padding: 16px 12px;
+            background: #fdfbf7; overflow-y: auto;
+        }
+        h2 { color: #3e2c1b; margin: 0 0 2px; font-weight: 700; font-size: 1.5rem; }
+        .subtitle { color: #6b4f2a; margin-bottom: 10px; font-style: italic; font-size: 0.8rem; border-bottom: 1px dashed #bcaaa4; padding-bottom: 4px; }
+        .direction-card {
+            background: #fff3e0; border-radius: 16px; padding: 10px 12px; margin: 6px 0 10px;
+            border: 1px solid #d7ccc8; box-shadow: inset 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .direction-title { font-weight: 700; color: #4e342e; margin-bottom: 4px; font-size: 0.95rem; }
+        .direction-content { color: #3e2723; font-size: 0.85rem; line-height: 1.4; word-break: break-word; max-height: 160px; overflow-y: auto; }
+        .stitch-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 5px;
+            margin: 6px 0 10px;
+        }
+        .stitch-btn {
+            background: #5d4037; border: none; border-radius: 30px; padding: 8px 4px;
+            font-size: 0.8rem; font-weight: bold; color: white;
+            box-shadow: 0 2px 0 #3e2723, 0 2px 4px rgba(0,0,0,0.2); cursor: pointer;
+            transition: 0.1s; border: 1px solid #795548; text-align: center;
+        }
+        .stitch-btn:hover { background: #3e2723; transform: translateY(-1px); box-shadow: 0 3px 0 #2c1a10; }
+        .action-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+        .primary-btn {
+            flex: 1; background: #b71c1c; border: none; border-radius: 30px; padding: 10px 0;
+            font-size: 0.85rem; font-weight: bold; color: white; box-shadow: 0 3px 0 #8b0000;
+            cursor: pointer; transition: 0.1s; border: 1px solid #d32f2f;
+        }
+        .secondary-btn {
+            flex: 1; background: #4a4a4a; border: none; border-radius: 30px; padding: 10px 0;
+            font-size: 0.85rem; font-weight: bold; color: white; box-shadow: 0 3px 0 #2c2c2c;
+            cursor: pointer; transition: 0.1s; border: 1px solid #6d6d6d;
+        }
+        .axis-toggles { display: flex; gap: 5px; margin: 4px 0; }
+        .axis-toggle {
+            flex: 1; background: #8d6e63; border: none; border-radius: 24px; padding: 6px 0;
+            font-size: 0.75rem; font-weight: bold; color: white; cursor: pointer;
+            box-shadow: 0 2px 3px rgba(0,0,0,0.2);
+        }
+        .info-status {
+            margin-top: 4px; font-size: 0.75rem; color: #2c3e50; background: #e9e0d3;
+            padding: 5px 12px; border-radius: 30px; text-align: center;
+        }
+        .legend {
+            display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px;
+            padding-top: 8px; border-top: 1px solid #d7ccc8;
+        }
+        .legend-item { display: flex; align-items: center; gap: 4px; font-size: 0.7rem; }
+        .color-box { width: 16px; height: 16px; border-radius: 4px; border: 1px solid #5d4037; }
+        .pattern-toggle-btn {
+            background: #8d6e63; border: none; border-radius: 24px; padding: 8px 0;
+            font-size: 0.85rem; font-weight: bold; color: white; cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2); margin-bottom: 6px;
+            border: 1px solid #a1887f;
+        }
+        .pattern-toggle-btn.active { background: #b71c1c; border-color: #d32f2f; }
+        .library-section { margin-top: 8px; border-top: 1px solid #d7ccc8; padding-top: 8px; }
+        .library-title { font-weight: 700; color: #4e342e; margin-bottom: 4px; font-size: 0.9rem; }
+        .library-list { max-height: 110px; overflow-y: auto; border: 1px solid #d7ccc8; border-radius: 10px; background: #fcf9f2; padding: 4px; }
+        .library-item { display: flex; align-items: center; justify-content: space-between; padding: 3px 5px; border-bottom: 1px solid #e0d6cc; cursor: pointer; font-size: 0.8rem; }
+        .library-item:hover { background: #fff3e0; }
+        .lib-name { font-weight: 500; flex: 1; }
+        .lib-actions { display: flex; gap: 3px; }
+        .lib-btn { background: none; border: none; color: #5d4037; cursor: pointer; font-size: 12px; padding: 2px 4px; }
+        .save-panel { display: flex; gap: 4px; margin: 5px 0; }
+        .save-panel input {
+            flex: 1; padding: 6px 10px; border-radius: 24px; border: 1px solid #bcaaa4;
+            background: #fcf9f2; font-size: 0.75rem;
+        }
+        .save-panel button {
+            background: #5d4037; border: none; border-radius: 24px; padding: 6px 12px;
+            color: white; font-weight: bold; cursor: pointer; font-size: 0.75rem;
+        }
+        .mode-indicator {
+            display: inline-block; padding: 2px 8px; border-radius: 16px;
+            background: #e0d6cc; color: #3e2723; font-weight: 600; margin-left: 6px;
+            font-size: 0.7rem;
+        }
+        /* 署名：放在画布下方，工具栏上方，不遮挡 */
+        .signature {
+            font-size: 9px; color: #8b7a6b; opacity: 0.6; font-style: italic;
+            margin-top: 2px; margin-bottom: 0; text-align: right; width: 100%;
+            padding-right: 8px; pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+<div class="master-container">
+    <div class="canvas-section">
+        <div class="canvas-wrapper">
+            <canvas id="patternCanvas" width="1020" height="1060"></canvas>
+        </div>
+        <div class="signature">© 付泽倩 · AI辅助生成</div>
+        <div class="edit-toolbar">
+            <button class="tool-btn" id="drawModeToggleBtn">✏️ 绘制</button>
+            <div class="submode-group" id="submodeGroup" style="display:none;">
+                <button class="tool-btn submode-btn active" id="submodeFill">🔴 底纹</button>
+                <button class="tool-btn submode-btn" id="submodeWhite">⬜ 分界</button>
+                <button class="tool-btn submode-btn" id="submodeBlack">⬛ 黑线</button>
+            </div>
+            <div class="length-selector" id="blackLineOptions" style="display:none;">
+                <label style="color:white;">长:</label>
+                <select id="lineLengthSelect">
+                    <option value="2">2</option>
+                    <option value="4" selected>4</option>
+                    <option value="6">6</option>
+                </select>
+            </div>
+            <button class="tool-btn" id="undoBtn" disabled>↩️ 撤销</button>
+            <button class="tool-btn" id="redoBtn" disabled>↪️ 恢复</button>
+            <button class="tool-btn" id="clearCurrentBtn">🧹 清当前</button>
+            <button class="tool-btn" id="clearAllBtn">🗑️ 清全部</button>
+            <button class="tool-btn primary" id="autoGenerateWhiteBtn" style="display:none;" disabled>✨ 自生分界</button>
+            <button class="tool-btn primary" id="autoGenerateBlackBtn" style="display:none;" disabled>✨ 自生黑线</button>
+            <button class="tool-btn primary" id="saveAndRecognizeBtn" style="display:none;">💾 保存识别</button>
+            <button class="tool-btn" id="symmetryBtn" disabled>🔄 对称</button>
+            <button class="tool-btn" id="exportJsonBtn">📤 导出</button>
+            <button class="tool-btn" id="importJsonBtn">📥 导入</button>
+            <input type="file" id="importFile" accept=".json" style="display:none;">
+        </div>
+        <div style="margin-top:2px; font-size:0.7rem;">
+            <span id="selectionInfo" class="mode-indicator">👆 选择模式</span>
+        </div>
+    </div>
+
+    <div class="control-section">
+        <h2>🧵 黎锦纹样设计 · 走针步骤</h2>
+        <div class="subtitle">28行 × 27列</div>
+
+        <button class="pattern-toggle-btn active" id="togglePatternBtn">🐦 纹样填充 (显示中)</button>
+
+        <div class="direction-card">
+            <div class="direction-title">📌 当前针步说明</div>
+            <div id="directionDisplay" class="direction-content">绘制并保存后，点击针步查看</div>
+        </div>
+
+        <div class="stitch-grid" id="stitchButtonsContainer"></div>
+
+        <div class="action-bar">
+            <button class="primary-btn" id="playAllBtn">▶ 全部生成</button>
+            <button class="secondary-btn" id="clearAnimationBtn">🧹 清除动画</button>
+        </div>
+
+        <div class="axis-toggles">
+            <button class="axis-toggle" id="toggleHorzAxisBtn">⏻ 横中线</button>
+            <button class="axis-toggle" id="toggleVertAxisBtn">⏻ 竖中线+边框</button>
+        </div>
+
+        <div id="statusInfo" class="info-status">🟡 选择模式 · 点击「绘制」开始编辑</div>
+
+        <div class="save-panel">
+            <input type="text" id="patternNameInput" placeholder="纹样名称" value="新纹样">
+            <button id="saveToLibraryBtn">💾 保存到库</button>
+        </div>
+
+        <div class="library-section">
+            <div class="library-title">📚 纹样库 (前两个🔒需密码)</div>
+            <div class="library-list" id="libraryList"></div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item"><span class="color-box" style="background:#fcf9f2;"></span> 素底</div>
+            <div class="legend-item"><span class="color-box" style="background:#d32f2f;"></span> 纹样</div>
+            <div class="legend-item"><span class="color-box" style="background:#111;"></span> 路径</div>
+            <div class="legend-item"><span class="color-box" style="background:#fff; border:1px solid #aaa;"></span> 分界</div>
+            <div class="legend-item"><span style="font-weight:bold; color:#e67e22;">⬆️</span> 动画</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ---------- 配置 ----------
+        const COLS = 27, ROWS = 28;
+        const CELL_SIZE = 35; // 微调使画布更紧凑
+        const LEFT_PADDING = 45, TOP_PADDING = 36;
+        const PROTECTED_PASSWORD = "16817763";
+        
+        const canvas = document.getElementById('patternCanvas');
+        const ctx = canvas.getContext('2d');
+        const statusDiv = document.getElementById('statusInfo');
+        const directionDiv = document.getElementById('directionDisplay');
+        const selectionInfo = document.getElementById('selectionInfo');
+        
+        // UI元素 (同前，略)
+        const toggleHorzBtn = document.getElementById('toggleHorzAxisBtn');
+        const toggleVertBtn = document.getElementById('toggleVertAxisBtn');
+        const togglePatternBtn = document.getElementById('togglePatternBtn');
+        const drawModeToggleBtn = document.getElementById('drawModeToggleBtn');
+        const submodeGroup = document.getElementById('submodeGroup');
+        const submodeFill = document.getElementById('submodeFill');
+        const submodeWhite = document.getElementById('submodeWhite');
+        const submodeBlack = document.getElementById('submodeBlack');
+        const blackLineOptions = document.getElementById('blackLineOptions');
+        const lineLengthSelect = document.getElementById('lineLengthSelect');
+        const undoBtn = document.getElementById('undoBtn');
+        const redoBtn = document.getElementById('redoBtn');
+        const clearCurrentBtn = document.getElementById('clearCurrentBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const autoGenerateWhiteBtn = document.getElementById('autoGenerateWhiteBtn');
+        const autoGenerateBlackBtn = document.getElementById('autoGenerateBlackBtn');
+        const saveAndRecognizeBtn = document.getElementById('saveAndRecognizeBtn');
+        const symmetryBtn = document.getElementById('symmetryBtn');
+        const exportJsonBtn = document.getElementById('exportJsonBtn');
+        const importJsonBtn = document.getElementById('importJsonBtn');
+        const importFile = document.getElementById('importFile');
+        const playAllBtn = document.getElementById('playAllBtn');
+        const clearAnimationBtn = document.getElementById('clearAnimationBtn');
+        const saveToLibraryBtn = document.getElementById('saveToLibraryBtn');
+        const patternNameInput = document.getElementById('patternNameInput');
+        const libraryList = document.getElementById('libraryList');
+
+        canvas.width = LEFT_PADDING + COLS * CELL_SIZE + 10;
+        canvas.height = TOP_PADDING + ROWS * CELL_SIZE + 10;
+
+        // ---------- 状态 ----------
+        let showHorzAxis = false, showVertAxis = false;
+        let showPattern = true;
+        let drawMode = false;
+        let currentSubmode = 'fill';
+        
+        let grid = Array(ROWS).fill().map(() => Array(COLS).fill(false));
+        let whiteLines = Array(ROWS+1).fill().map(() => Array(COLS).fill(0));
+        let allSegments = [];
+        let segmentsByColumn = {};
+        let allActiveColumns = [];
+        let draftSegments = [];
+        
+        let blackLineStart = null;
+        let fillStart = null;
+        
+        let history = [];
+        let historyIndex = -1;
+        const MAX_HISTORY = 50;
+        
+        let drawnIds = new Set();
+        let animTimer = null, animFrame = null, isAnimating = false;
+        let curSeg = null, progress = 0;
+        function segId(s) { return `${s.col}-${s.startRow}-${s.endRow}`; }
+
+        let patternLibrary = [];
+        const LIBRARY_KEY = 'lijing_final_v16';
+
+        // ---------- 辅助函数 ----------
+        function hasWhiteLineBetween(col, startRow, endRow) {
+            const minR = Math.min(startRow, endRow), maxR = Math.max(startRow, endRow);
+            for (let r = minR + 1; r < maxR; r++) if (whiteLines[r] && whiteLines[r][col-1] === 2) return true;
+            return false;
+        }
+
+        function isSegmentOnFill(col, startRow, endRow) {
+            const step = startRow < endRow ? 1 : -1;
+            for (let r = startRow; r !== endRow + step; r += step) {
+                if (!grid[r-1][col-1]) return false;
+            }
+            return true;
+        }
+
+        function removeSegmentsThroughCell(col, row) {
+            draftSegments = draftSegments.filter(s => {
+                if (s.col !== col) return true;
+                const minR = Math.min(s.startRow, s.endRow);
+                const maxR = Math.max(s.startRow, s.endRow);
+                return row < minR || row > maxR;
+            });
+        }
+
+        // 鸟纹数据（最新提供）
+        const birdGrid = [
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,1,1,1,1,0,1,1,1,1,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,1,1,1,1,0,1,1,1,1,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,1,0,0,1,1,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,1,1,1,0,0,1,1,1,1,1,0,0,1,1,1,0,0,0,0,0,0],
+            [0,0,0,0,0,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,0,0,0,0,0],
+            [0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],
+            [0,0,0,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,0,0,0],
+            [0,0,0,1,1,1,1,0,0,1,1,1,1,0,1,1,1,1,0,0,1,1,1,1,0,0,0],
+            [0,0,0,0,1,1,1,1,0,0,1,1,1,1,1,1,1,0,0,1,1,1,1,0,0,0,0],
+            [0,0,0,0,0,1,1,1,1,0,0,1,1,1,1,1,0,0,1,1,1,1,0,0,0,0,0],
+            [0,0,0,0,0,0,1,1,1,0,0,1,1,1,1,1,0,0,1,1,1,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,1,0,0,1,1,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,1,1,1,1,0,1,1,1,1,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,1,1,1,1,0,1,1,1,1,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ].map(row => row.map(v => !!v));
+
+        const birdWhiteLines = [
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,2,0,0,0,0,0,2,0,2,0,0,0,0,0,2,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ];
+
+        const birdSegments = [
+            {"col":4,"startRow":15,"endRow":14},
+            {"col":5,"startRow":13,"endRow":16},
+            {"col":6,"startRow":17,"endRow":12},
+            {"col":7,"startRow":11,"endRow":14},{"col":7,"startRow":15,"endRow":18},
+            {"col":8,"startRow":19,"endRow":16},{"col":8,"startRow":13,"endRow":10},
+            {"col":9,"startRow":11,"endRow":14},{"col":9,"startRow":17,"endRow":18},
+            {"col":10,"startRow":21,"endRow":20},{"col":10,"startRow":15,"endRow":12},{"col":10,"startRow":9,"endRow":8},
+            {"col":11,"startRow":7,"endRow":10},{"col":11,"startRow":13,"endRow":16},{"col":11,"startRow":19,"endRow":22},
+            {"col":12,"startRow":23,"endRow":18},{"col":12,"startRow":17,"endRow":12},{"col":12,"startRow":11,"endRow":6},
+            {"col":13,"startRow":5,"endRow":8},{"col":13,"startRow":9,"endRow":14},{"col":13,"startRow":15,"endRow":20},{"col":13,"startRow":21,"endRow":24},
+            {"col":14,"startRow":25,"endRow":22},{"col":14,"startRow":19,"endRow":16},{"col":14,"startRow":13,"endRow":10},{"col":14,"startRow":7,"endRow":4},
+            {"col":15,"startRow":5,"endRow":8},{"col":15,"startRow":9,"endRow":14},{"col":15,"startRow":15,"endRow":20},{"col":15,"startRow":21,"endRow":24},
+            {"col":16,"startRow":23,"endRow":18},{"col":16,"startRow":17,"endRow":12},{"col":16,"startRow":11,"endRow":6},
+            {"col":17,"startRow":7,"endRow":10},{"col":17,"startRow":13,"endRow":16},{"col":17,"startRow":19,"endRow":22},
+            {"col":18,"startRow":21,"endRow":20},{"col":18,"startRow":15,"endRow":12},{"col":18,"startRow":9,"endRow":8},
+            {"col":19,"startRow":11,"endRow":14},{"col":19,"startRow":17,"endRow":18},
+            {"col":20,"startRow":19,"endRow":16},{"col":20,"startRow":13,"endRow":10},
+            {"col":21,"startRow":11,"endRow":14},{"col":21,"startRow":15,"endRow":18},
+            {"col":22,"startRow":17,"endRow":12},
+            {"col":23,"startRow":13,"endRow":16},
+            {"col":24,"startRow":15,"endRow":14}
+        ];
+
+        // 牛纹数据（保留）
+        const cowGrid = [
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],
+            [0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0],
+            [0,0,0,0,1,0,0,1,1,1,1,0,0,0,0,0,1,1,1,1,0,0,1,0,0,0,0],
+            [0,0,0,1,1,1,0,0,1,1,1,1,0,0,0,1,1,1,1,0,0,1,1,1,0,0,0],
+            [0,0,0,1,1,1,1,0,1,1,1,1,0,0,0,1,1,1,1,0,1,1,1,1,0,0,0],
+            [0,0,0,0,1,1,1,1,1,1,1,0,0,1,0,0,1,1,1,1,1,1,1,0,0,0,0],
+            [0,0,0,0,0,1,1,1,1,1,0,0,1,1,1,0,0,1,1,1,1,1,0,0,0,0,0],
+            [0,0,0,0,0,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,0,0,0,0,0],
+            [0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],
+            [0,0,0,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,0,0,0],
+            [0,0,0,1,1,1,1,0,0,1,1,1,1,0,1,1,1,1,0,0,1,1,1,1,0,0,0],
+            [0,0,0,0,1,1,1,1,0,0,1,1,1,1,1,1,1,0,0,1,1,1,1,0,0,0,0],
+            [0,0,0,0,0,1,1,1,1,0,1,1,1,1,1,1,1,0,1,1,1,1,0,0,0,0,0],
+            [0,0,0,0,0,0,1,1,1,0,1,1,1,1,1,1,1,0,1,1,1,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,1,0,0,1,1,0,1,0,1,1,0,0,1,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0]
+        ].map(row => row.map(v => !!v));
+        const cowWhiteLines = [
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,2,0,0,0,0,0,2,0,2,0,0,0,0,0,2,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ];
+        const cowSegments = [
+            {"col":4,"startRow":15,"endRow":14},{"col":4,"startRow":9,"endRow":8},
+            {"col":5,"startRow":7,"endRow":10},{"col":5,"startRow":13,"endRow":16},
+            {"col":6,"startRow":17,"endRow":12},{"col":6,"startRow":11,"endRow":8},
+            {"col":7,"startRow":5,"endRow":6},{"col":7,"startRow":9,"endRow":14},{"col":7,"startRow":15,"endRow":18},
+            {"col":8,"startRow":19,"endRow":16},{"col":8,"startRow":13,"endRow":10},{"col":8,"startRow":7,"endRow":4},
+            {"col":9,"startRow":5,"endRow":8},{"col":9,"startRow":9,"endRow":14},{"col":9,"startRow":17,"endRow":18},
+            {"col":10,"startRow":15,"endRow":12},{"col":10,"startRow":11,"endRow":6},
+            {"col":11,"startRow":7,"endRow":10},{"col":11,"startRow":13,"endRow":16},{"col":11,"startRow":17,"endRow":18},{"col":11,"startRow":19,"endRow":20},{"col":11,"startRow":21,"endRow":22},{"col":11,"startRow":23,"endRow":24},{"col":11,"startRow":25,"endRow":26},{"col":11,"startRow":27,"endRow":28},
+            {"col":12,"startRow":28,"endRow":26},{"col":12,"startRow":25,"endRow":24},{"col":12,"startRow":23,"endRow":22},{"col":12,"startRow":21,"endRow":20},{"col":12,"startRow":19,"endRow":18},{"col":12,"startRow":17,"endRow":12},{"col":12,"startRow":9,"endRow":8},
+            {"col":13,"startRow":11,"endRow":14},{"col":13,"startRow":15,"endRow":18},
+            {"col":14,"startRow":19,"endRow":16},{"col":14,"startRow":13,"endRow":10},
+            {"col":15,"startRow":11,"endRow":14},{"col":15,"startRow":15,"endRow":18},
+            {"col":16,"startRow":28,"endRow":26},{"col":16,"startRow":25,"endRow":24},{"col":16,"startRow":23,"endRow":22},{"col":16,"startRow":21,"endRow":20},{"col":16,"startRow":19,"endRow":18},{"col":16,"startRow":17,"endRow":12},{"col":16,"startRow":9,"endRow":8},
+            {"col":17,"startRow":7,"endRow":10},{"col":17,"startRow":13,"endRow":16},{"col":17,"startRow":17,"endRow":18},{"col":17,"startRow":19,"endRow":20},{"col":17,"startRow":21,"endRow":22},{"col":17,"startRow":23,"endRow":24},{"col":17,"startRow":25,"endRow":26},{"col":17,"startRow":27,"endRow":28},
+            {"col":18,"startRow":15,"endRow":12},{"col":18,"startRow":11,"endRow":6},
+            {"col":19,"startRow":5,"endRow":8},{"col":19,"startRow":9,"endRow":14},{"col":19,"startRow":17,"endRow":18},
+            {"col":20,"startRow":19,"endRow":16},{"col":20,"startRow":13,"endRow":10},{"col":20,"startRow":7,"endRow":4},
+            {"col":21,"startRow":5,"endRow":6},{"col":21,"startRow":9,"endRow":14},{"col":21,"startRow":15,"endRow":18},
+            {"col":22,"startRow":17,"endRow":12},{"col":22,"startRow":11,"endRow":8},
+            {"col":23,"startRow":7,"endRow":10},{"col":23,"startRow":13,"endRow":16},
+            {"col":24,"startRow":15,"endRow":14},{"col":24,"startRow":9,"endRow":8}
+        ];
+
+        // 初始化默认纹样 (鸟纹)
+        function loadDefault() {
+            grid = birdGrid.map(row => [...row]);
+            whiteLines = birdWhiteLines.map(row => [...row]);
+            allSegments = birdSegments.map(s => ({...s}));
+            rebuildGroupsFromSegments();
+            draftSegments = [];
+            render();
+        }
+
+        function rebuildGroupsFromSegments() {
+            segmentsByColumn = {};
+            allSegments.forEach(s => { if(!segmentsByColumn[s.col]) segmentsByColumn[s.col] = []; segmentsByColumn[s.col].push(s); });
+            allActiveColumns = Object.keys(segmentsByColumn).map(Number).sort((a,b)=>a-b);
+            applyDirectionRules();
+            initStitchButtons();
+        }
+
+        function applyDirectionRules() {
+            const sortedCols = allActiveColumns.sort((a,b)=>a-b);
+            sortedCols.forEach((col, idx) => {
+                const segs = segmentsByColumn[col]; if (!segs) return;
+                const shouldBeUp = (idx === 0) ? true : (idx % 2 === 0);
+                segs.forEach(s => { if ((shouldBeUp && s.startRow < s.endRow) || (!shouldBeUp && s.startRow > s.endRow)) [s.startRow, s.endRow] = [s.endRow, s.startRow]; });
+                if (shouldBeUp) segs.sort((a,b) => b.startRow - a.startRow);
+                else segs.sort((a,b) => a.startRow - b.startRow);
+            });
+        }
+
+        function autoGenerateWhiteLines() {
+            if (!drawMode) return;
+            for (let c = 0; c < COLS; c++) {
+                let r = 0;
+                while (r < ROWS) {
+                    if (grid[r][c]) {
+                        let start = r;
+                        while (r < ROWS && grid[r][c]) r++;
+                        let end = r - 1;
+                        const len = end - start + 1;
+                        if (len > 6) {
+                            let remaining = len;
+                            let current = start;
+                            while (remaining > 0) {
+                                let take;
+                                if (remaining >= 4) {
+                                    take = (remaining % 2 === 0 && remaining !== 6) ? 4 : (remaining >= 6 ? 6 : 4);
+                                } else {
+                                    take = remaining;
+                                }
+                                current += take;
+                                remaining -= take;
+                                if (remaining > 0 && current <= end) {
+                                    if (whiteLines[current][c] === 0) whiteLines[current][c] = 2;
+                                }
+                            }
+                        }
+                    } else {
+                        r++;
+                    }
+                }
+            }
+            pushHistory();
+            render();
+            statusDiv.innerText = '✨ 已自动生成分界线 (超6格智能拆分)';
+        }
+
+        function autoGenerateBlackLines() {
+            if (!drawMode) return;
+            const newDraft = [];
+            for (let c = 1; c <= COLS; c++) {
+                const colIdx = c - 1;
+                let segments = [];
+                let currentStart = null;
+                for (let r = 1; r <= ROWS; r++) {
+                    const hasFill = grid[r-1][colIdx];
+                    const hasWhite = (r < ROWS) ? (whiteLines[r][colIdx] === 2) : false;
+                    if (hasFill && currentStart === null) currentStart = r;
+                    if (currentStart !== null && (!hasFill || hasWhite || r === ROWS)) {
+                        let end = hasFill ? r : r - 1;
+                        if (end >= currentStart) segments.push({ col: c, startRow: currentStart, endRow: end });
+                        currentStart = null;
+                    }
+                }
+                newDraft.push(...segments);
+            }
+            const tempSegmentsByColumn = {};
+            newDraft.forEach(s => { if(!tempSegmentsByColumn[s.col]) tempSegmentsByColumn[s.col] = []; tempSegmentsByColumn[s.col].push(s); });
+            const sortedCols = Object.keys(tempSegmentsByColumn).map(Number).sort((a,b)=>a-b);
+            sortedCols.forEach((col, idx) => {
+                const segs = tempSegmentsByColumn[col];
+                const shouldBeUp = (idx === 0) ? true : (idx % 2 === 0);
+                segs.forEach(s => { if ((shouldBeUp && s.startRow < s.endRow) || (!shouldBeUp && s.startRow > s.endRow)) [s.startRow, s.endRow] = [s.endRow, s.startRow]; });
+                if (shouldBeUp) segs.sort((a,b) => b.startRow - a.startRow);
+                else segs.sort((a,b) => a.startRow - b.startRow);
+            });
+            draftSegments = [];
+            sortedCols.forEach(col => { draftSegments.push(...tempSegmentsByColumn[col]); });
+            pushHistory();
+            render();
+            statusDiv.innerText = `✨ 已自动生成 ${draftSegments.length} 段黑线 (大段优先)`;
+        }
+
+        function applySymmetry() {
+            if (!drawMode) return;
+            const centerCol = 14;
+            if (currentSubmode === 'fill') {
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = centerCol; c < COLS; c++) {
+                        const srcCol = 2*centerCol - c - 2;
+                        if (srcCol >= 0) grid[r][c] = grid[r][srcCol];
+                    }
+                }
+                statusDiv.innerText = '✅ 已对称底纹';
+            } else if (currentSubmode === 'white') {
+                for (let r = 0; r <= ROWS; r++) {
+                    for (let c = centerCol; c < COLS; c++) {
+                        const srcCol = 2*centerCol - c - 2;
+                        if (srcCol >= 0) whiteLines[r][c] = whiteLines[r][srcCol];
+                    }
+                }
+                statusDiv.innerText = '✅ 已对称分界线';
+            } else if (currentSubmode === 'black') {
+                const newDraft = draftSegments.filter(s => s.col <= centerCol);
+                for (let c = centerCol + 1; c <= 24; c++) {
+                    const srcCol = 2*centerCol - c;
+                    if (srcCol >= 4 && srcCol <= 13) {
+                        const srcSegs = draftSegments.filter(s => s.col === srcCol);
+                        srcSegs.forEach(s => newDraft.push({ col: c, startRow: s.startRow, endRow: s.endRow }));
+                    }
+                }
+                draftSegments = newDraft;
+                statusDiv.innerText = '✅ 已对称黑线 (第14列保持不变)';
+            }
+            pushHistory();
+            render();
+        }
+
+        function clearCurrent() {
+            if (!drawMode) return;
+            if (currentSubmode === 'fill') { grid = Array(ROWS).fill().map(() => Array(COLS).fill(false)); draftSegments = []; statusDiv.innerText = '🧹 已清空底纹'; }
+            else if (currentSubmode === 'white') { whiteLines = Array(ROWS+1).fill().map(() => Array(COLS).fill(0)); statusDiv.innerText = '🧹 已清空分界线'; }
+            else if (currentSubmode === 'black') { draftSegments = []; statusDiv.innerText = '🧹 已清空黑线草稿'; }
+            pushHistory(); render();
+        }
+
+        function clearAll() {
+            grid = Array(ROWS).fill().map(() => Array(COLS).fill(false));
+            whiteLines = Array(ROWS+1).fill().map(() => Array(COLS).fill(0));
+            draftSegments = []; allSegments = [];
+            rebuildGroupsFromSegments();
+            if (drawMode) pushHistory();
+            render();
+            statusDiv.innerText = '🗑️ 已清空全部';
+        }
+
+        function applyFillBetween(col, row1, row2) {
+            const minR = Math.min(row1, row2), maxR = Math.max(row1, row2);
+            const targetState = !grid[minR-1][col-1];
+            for (let r = minR; r <= maxR; r++) grid[r-1][col-1] = targetState;
+        }
+
+        function drawGridAndLabels() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            for (let r=0; r<ROWS; r++) for (let c=0; c<COLS; c++) {
+                const x = LEFT_PADDING + c*CELL_SIZE, y = TOP_PADDING + r*CELL_SIZE;
+                ctx.fillStyle = (showPattern && grid[r][c]) ? '#D32F2F' : '#FCF9F2'; ctx.fillRect(x,y,CELL_SIZE,CELL_SIZE);
+            }
+            ctx.lineWidth = 1; ctx.strokeStyle = '#222'; ctx.beginPath();
+            for (let r=0; r<=ROWS; r++) { const y = TOP_PADDING + r*CELL_SIZE; ctx.moveTo(LEFT_PADDING, y); ctx.lineTo(LEFT_PADDING+COLS*CELL_SIZE, y); }
+            for (let c=0; c<=COLS; c++) { const x = LEFT_PADDING + c*CELL_SIZE; ctx.moveTo(x, TOP_PADDING); ctx.lineTo(x, TOP_PADDING+ROWS*CELL_SIZE); }
+            ctx.stroke();
+
+            ctx.lineWidth = 4; ctx.strokeStyle = '#FFF';
+            for (let r=0; r<=ROWS; r++) for (let c=0; c<COLS; c++) if (whiteLines[r][c] === 2) {
+                const x = LEFT_PADDING + c*CELL_SIZE, y = TOP_PADDING + r*CELL_SIZE;
+                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + CELL_SIZE, y); ctx.stroke();
+            }
+
+            const segmentsToDraw = drawMode ? draftSegments : [];
+            ctx.lineWidth = 10; ctx.strokeStyle = '#111'; ctx.lineCap = 'round';
+            for (let s of segmentsToDraw) {
+                const col = s.col-1, start = s.startRow, end = s.endRow;
+                const x = LEFT_PADDING + col*CELL_SIZE + CELL_SIZE/2;
+                const y1 = TOP_PADDING + (start-1)*CELL_SIZE + CELL_SIZE/2, y2 = TOP_PADDING + (end-1)*CELL_SIZE + CELL_SIZE/2;
+                ctx.beginPath(); ctx.moveTo(x,y1); ctx.lineTo(x,y2); ctx.stroke();
+            }
+            for (let s of segmentsToDraw) drawArrow(s);
+
+            if (drawMode) {
+                if (currentSubmode === 'black' && blackLineStart) {
+                    const { col, row } = blackLineStart;
+                    ctx.lineWidth = 3; ctx.strokeStyle = '#F1C40F';
+                    ctx.strokeRect(LEFT_PADDING + (col-1)*CELL_SIZE+2, TOP_PADDING + (row-1)*CELL_SIZE+2, CELL_SIZE-4, CELL_SIZE-4);
+                }
+                if (currentSubmode === 'fill' && fillStart) {
+                    const { col, row } = fillStart;
+                    ctx.lineWidth = 3; ctx.strokeStyle = '#00BFFF';
+                    ctx.strokeRect(LEFT_PADDING + (col-1)*CELL_SIZE+2, TOP_PADDING + (row-1)*CELL_SIZE+2, CELL_SIZE-4, CELL_SIZE-4);
+                }
+            }
+
+            if (showVertAxis || showHorzAxis) {
+                ctx.lineWidth = 3; ctx.strokeStyle = '#1a1a1a'; ctx.beginPath();
+                const leftMidX = LEFT_PADDING + 13*CELL_SIZE, rightMidX = LEFT_PADDING + 14*CELL_SIZE, midRowY = TOP_PADDING + 14*CELL_SIZE;
+                if (showVertAxis) {
+                    ctx.moveTo(leftMidX, TOP_PADDING); ctx.lineTo(leftMidX, TOP_PADDING+ROWS*CELL_SIZE);
+                    ctx.moveTo(rightMidX, TOP_PADDING); ctx.lineTo(rightMidX, TOP_PADDING+ROWS*CELL_SIZE);
+                    ctx.moveTo(leftMidX, TOP_PADDING); ctx.lineTo(rightMidX, TOP_PADDING);
+                    ctx.moveTo(leftMidX, TOP_PADDING+ROWS*CELL_SIZE); ctx.lineTo(rightMidX, TOP_PADDING+ROWS*CELL_SIZE);
+                }
+                if (showHorzAxis) { ctx.moveTo(LEFT_PADDING, midRowY); ctx.lineTo(LEFT_PADDING+COLS*CELL_SIZE, midRowY); }
+                ctx.stroke();
+            }
+
+            ctx.font = 'bold 11px monospace'; ctx.fillStyle = '#1a1a1a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            for (let c=0; c<COLS; c++) ctx.fillText(c+1, LEFT_PADDING + c*CELL_SIZE + CELL_SIZE/2, TOP_PADDING-14);
+            ctx.textAlign = 'right';
+            for (let r=0; r<ROWS; r++) ctx.fillText(r+1, LEFT_PADDING-5, TOP_PADDING + r*CELL_SIZE + CELL_SIZE/2);
+        }
+
+        function drawArrow(seg) {
+            const col = seg.col-1, end = seg.endRow, start = seg.startRow;
+            const x = LEFT_PADDING + col*CELL_SIZE + CELL_SIZE/2, y = TOP_PADDING + (end-1)*CELL_SIZE + CELL_SIZE/2;
+            const goingDown = start < end, halfW = CELL_SIZE/2 - 2, topY = y - CELL_SIZE/2, bottomY = y + CELL_SIZE/2;
+            ctx.fillStyle = '#000'; ctx.beginPath();
+            if (goingDown) { ctx.moveTo(x, bottomY); ctx.lineTo(x - halfW, topY); ctx.lineTo(x + halfW, topY); }
+            else { ctx.moveTo(x, topY); ctx.lineTo(x - halfW, bottomY); ctx.lineTo(x + halfW, bottomY); }
+            ctx.closePath(); ctx.fill();
+        }
+
+        function drawPermanent() {
+            ctx.lineWidth = 10; ctx.strokeStyle = '#111'; ctx.lineCap = 'round';
+            for (let s of allSegments) if (drawnIds.has(segId(s))) {
+                const col = s.col-1, start = s.startRow, end = s.endRow;
+                const x = LEFT_PADDING + col*CELL_SIZE + CELL_SIZE/2;
+                const y1 = TOP_PADDING + (start-1)*CELL_SIZE + CELL_SIZE/2, y2 = TOP_PADDING + (end-1)*CELL_SIZE + CELL_SIZE/2;
+                ctx.beginPath(); ctx.moveTo(x,y1); ctx.lineTo(x,y2); ctx.stroke();
+            }
+            for (let s of allSegments) if (drawnIds.has(segId(s))) drawArrow(s);
+        }
+
+        function drawGrowing(seg, prog) {
+            const col = seg.col-1, start = seg.startRow, end = seg.endRow;
+            const x = LEFT_PADDING + col*CELL_SIZE + CELL_SIZE/2;
+            const y1 = TOP_PADDING + (start-1)*CELL_SIZE + CELL_SIZE/2, y2 = TOP_PADDING + (end-1)*CELL_SIZE + CELL_SIZE/2;
+            const curY = y1 + (y2 - y1) * prog;
+            ctx.lineWidth = 7; ctx.strokeStyle = '#F1C40F'; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(x,y1); ctx.lineTo(x,curY); ctx.stroke();
+            if (prog >= 0.99) {
+                const goingDown = start < end, halfW = CELL_SIZE/2 - 2, topY = y2 - CELL_SIZE/2, bottomY = y2 + CELL_SIZE/2;
+                ctx.fillStyle = '#F1C40F'; ctx.beginPath();
+                if (goingDown) { ctx.moveTo(x, bottomY); ctx.lineTo(x - halfW, topY); ctx.lineTo(x + halfW, topY); }
+                else { ctx.moveTo(x, topY); ctx.lineTo(x - halfW, bottomY); ctx.lineTo(x + halfW, bottomY); }
+                ctx.closePath(); ctx.fill();
+            }
+        }
+
+        function render() { drawGridAndLabels(); if (!drawMode) { drawPermanent(); if (curSeg) drawGrowing(curSeg, progress); } }
+
+        // 动画 (同前，略)
+        function stopAnim() { if(animTimer) clearTimeout(animTimer); if(animFrame) cancelAnimationFrame(animFrame); isAnimating=false; curSeg=null; progress=0; }
+        function animateSegment(seg) { return new Promise(resolve => { curSeg=seg; progress=0; const start=performance.now(); function step(now) { progress=Math.min((now-start)/600,1); render(); if(progress<1) animFrame=requestAnimationFrame(step); else { curSeg=null; render(); resolve(); } } animFrame=requestAnimationFrame(step); }); }
+        async function playQueue(queue, add) { stopAnim(); isAnimating=true; for(let seg of queue) { await animateSegment(seg); if(add) { drawnIds.add(segId(seg)); render(); } await new Promise(r=>setTimeout(r,80)); } isAnimating=false; if(queue.length) updateDirectionPanel(queue[0].col); statusDiv.innerText=`✅ 完成${queue.length}段刺绣`; }
+        function playColumn(col, add=true) { const segs=segmentsByColumn[col]; if(!segs) return; updateDirectionPanel(col); statusDiv.innerText=`⏯️ 播放针步${allActiveColumns.indexOf(col)+1} (第${col}列)`; playQueue([...segs], add); }
+        function playAll() { stopAnim(); const pending=allSegments.filter(s=>!drawnIds.has(segId(s))); if(pending.length===0) { if(confirm('全部已绘制，是否重播动画？')) playQueue([...allSegments], false); return; } directionDiv.innerHTML='🎯 顺序播放所有列'; playQueue(pending, true); }
+        function clearAnimation() { stopAnim(); drawnIds.clear(); render(); statusDiv.innerText='🧹 动画已清除'; }
+
+        function getStepDescription(col) { const step=allActiveColumns.indexOf(col)+1; const segs=segmentsByColumn[col]; if(!segs) return `针步${step} (第${col}列)：无数据`; const details=segs.map(s=>{ const dir=s.startRow<s.endRow?'↓':'↑'; return `入针${s.startRow}行 → 出针${s.endRow}行 ${dir}`; }).join('；'); return `针步${step} (第${col}列)：${details}`; }
+        function updateDirectionPanel(col) { directionDiv.innerHTML = getStepDescription(col).replace(/；/g, '<br>　• '); }
+        function initStitchButtons() { const cont=document.getElementById('stitchButtonsContainer'); cont.innerHTML=''; allActiveColumns.forEach((col,idx)=>{ const btn=document.createElement('button'); btn.className='stitch-btn'; btn.textContent=`针步 ${idx+1}`; btn.title=getStepDescription(col).replace(/<br>/g,'\n'); btn.onclick=()=>playColumn(col, segmentsByColumn[col].some(s=>!drawnIds.has(segId(s)))); cont.appendChild(btn); }); }
+
+        function setSubmode(mode) {
+            currentSubmode = mode; blackLineStart = null; fillStart = null;
+            submodeFill.classList.remove('active'); submodeWhite.classList.remove('active'); submodeBlack.classList.remove('active');
+            if (mode === 'fill') { submodeFill.classList.add('active'); selectionInfo.innerHTML = '🔴 底纹 (左键填充，右键擦除)'; }
+            else if (mode === 'white') { submodeWhite.classList.add('active'); selectionInfo.innerHTML = '⬜ 分界 (点击边框)'; }
+            else { submodeBlack.classList.add('active'); selectionInfo.innerHTML = '⬛ 黑线 (左键绘制，右键删除)'; }
+            symmetryBtn.disabled = !drawMode;
+            autoGenerateWhiteBtn.disabled = (mode !== 'white');
+            autoGenerateBlackBtn.disabled = (mode !== 'black');
+            render();
+        }
+
+        function setDrawMode(enabled) {
+            drawMode = enabled;
+            drawModeToggleBtn.classList.toggle('active', enabled);
+            submodeGroup.style.display = enabled ? 'flex' : 'none';
+            blackLineOptions.style.display = (enabled && currentSubmode === 'black') ? 'flex' : 'none';
+            autoGenerateWhiteBtn.style.display = enabled ? 'inline-block' : 'none';
+            autoGenerateBlackBtn.style.display = enabled ? 'inline-block' : 'none';
+            saveAndRecognizeBtn.style.display = enabled ? 'inline-block' : 'none';
+            undoBtn.disabled = !enabled; redoBtn.disabled = !enabled;
+            symmetryBtn.disabled = !enabled;
+            selectionInfo.innerHTML = enabled ? '✏️ 绘制模式 · 选择子模式' : '👆 选择模式';
+            statusDiv.innerText = enabled ? '✏️ 绘制模式 · 编辑后请点击「保存识别」' : '👆 选择模式 · 可播放动画';
+            if (enabled) { draftSegments = allSegments.map(s => ({...s})); initHistory(); setSubmode('fill'); }
+            else { draftSegments = []; history = []; historyIndex = -1; updateUndoRedoButtons(); blackLineStart = null; fillStart = null; }
+            render();
+        }
+
+        function pushHistory() { if (!drawMode) return; const snapshot = { grid: grid.map(row => [...row]), whiteLines: whiteLines.map(row => [...row]), draftSegments: draftSegments.map(s => ({...s})) }; history = history.slice(0, historyIndex + 1); history.push(snapshot); if (history.length > MAX_HISTORY) history.shift(); historyIndex = history.length - 1; updateUndoRedoButtons(); }
+        function undo() { if (!drawMode || historyIndex <= 0) return; historyIndex--; restoreSnapshot(history[historyIndex]); }
+        function redo() { if (!drawMode || historyIndex >= history.length - 1) return; historyIndex++; restoreSnapshot(history[historyIndex]); }
+        function restoreSnapshot(snapshot) { grid = snapshot.grid.map(row => [...row]); whiteLines = snapshot.whiteLines.map(row => [...row]); draftSegments = snapshot.draftSegments.map(s => ({...s})); render(); updateUndoRedoButtons(); }
+        function updateUndoRedoButtons() { undoBtn.disabled = !drawMode || historyIndex <= 0; redoBtn.disabled = !drawMode || historyIndex >= history.length - 1; }
+        function initHistory() { history = []; pushHistory(); }
+
+        function saveAndRecognize() { allSegments = draftSegments.map(s => ({...s})); rebuildGroupsFromSegments(); draftSegments = []; setDrawMode(false); render(); statusDiv.innerText = '✅ 走针已保存并识别，可播放动画'; directionDiv.innerHTML = '绘制已保存，点击针步或全部生成'; }
+
+        // 交互 (同前，略)
+        function handleCanvasClick(e) {
+            const rect = canvas.getBoundingClientRect(); const scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
+            const canvasX = (e.clientX - rect.left) * scaleX, canvasY = (e.clientY - rect.top) * scaleY;
+            if (canvasX < LEFT_PADDING || canvasX > LEFT_PADDING + COLS*CELL_SIZE) return;
+            if (canvasY < TOP_PADDING || canvasY > TOP_PADDING + ROWS*CELL_SIZE) return;
+            const col = Math.floor((canvasX - LEFT_PADDING) / CELL_SIZE); const row = Math.floor((canvasY - TOP_PADDING) / CELL_SIZE);
+            if (col<0 || col>=COLS || row<0 || row>=ROWS) return;
+            if (!drawMode) return;
+            const yInCell = canvasY - TOP_PADDING - row*CELL_SIZE; const threshold = 6;
+            const col1 = col+1, row1 = row+1;
+
+            if (currentSubmode === 'fill') {
+                if (e.button === 0) {
+                    if (!fillStart) { fillStart = { col: col1, row: row1 }; selectionInfo.innerHTML = `🔴 底纹 · 起点: 第${col1}列 ${row1}行，请点击终点`; render(); }
+                    else { const start = fillStart; fillStart = null; if (start.col !== col1) { alert('起点和终点必须在同一列！'); render(); return; } applyFillBetween(start.col, start.row, row1); pushHistory(); render(); statusDiv.innerText = `连续填充: 第${start.col}列 ${start.row}→${row1}`; selectionInfo.innerHTML = '🔴 底纹 (左键填充，右键擦除)'; }
+                }
+            } else if (currentSubmode === 'white') {
+                if (e.button === 0) {
+                    let targetRow = -1; if (yInCell < threshold) targetRow = row; else if (yInCell > CELL_SIZE - threshold) targetRow = row + 1;
+                    if (targetRow >= 0 && targetRow <= ROWS) {
+                        const hasUpper = (targetRow > 0 && grid[targetRow-1][col]);
+                        const hasLower = (targetRow < ROWS && grid[targetRow][col]);
+                        if (whiteLines[targetRow][col] === 0) {
+                            if (!hasUpper && !hasLower) { alert('白线必须添加在红色底纹区域的边界上！'); return; }
+                            whiteLines[targetRow][col] = 2;
+                        } else {
+                            whiteLines[targetRow][col] = 0;
+                        }
+                        pushHistory(); render();
+                    }
+                }
+            } else if (currentSubmode === 'black') {
+                if (e.button === 0) {
+                    if (!blackLineStart) {
+                        if (!grid[row][col]) { alert('起点必须在红色底纹上！'); return; }
+                        blackLineStart = { col: col1, row: row1 };
+                        selectionInfo.innerHTML = `⬛ 黑线 · 起点: 第${col1}列 ${row1}行，请点击终点`; render();
+                    } else {
+                        const start = blackLineStart; blackLineStart = null;
+                        if (start.col !== col1) { alert('起点和终点必须在同一列！'); render(); return; }
+                        if (!grid[row][col]) { alert('终点必须在红色底纹上！'); render(); return; }
+                        const len = Math.abs(row1 - start.row) + 1;
+                        if (len > parseInt(lineLengthSelect.value)) { alert(`线段长度不能超过${lineLengthSelect.value}格！`); render(); return; }
+                        if (!isSegmentOnFill(start.col, start.row, row1)) { alert('线段必须完全位于红色底纹区域内！'); render(); return; }
+                        if (hasWhiteLineBetween(start.col, start.row, row1)) { alert('线段不能跨越白线！'); render(); return; }
+                        const overlapping = draftSegments.some(s => s.col === start.col && Math.max(start.row, row1) >= Math.min(s.startRow, s.endRow) && Math.min(start.row, row1) <= Math.max(s.startRow, s.endRow));
+                        if (overlapping) { alert('新线段与现有线段重叠！'); render(); return; }
+                        draftSegments.push({ col: start.col, startRow: start.row, endRow: row1 }); pushHistory(); render();
+                        statusDiv.innerText = `绘制黑线: 第${start.col}列 ${start.row}→${row1}`; selectionInfo.innerHTML = '⬛ 黑线 (左键绘制，右键删除)';
+                    }
+                }
+            }
+        }
+
+        function handleCanvasRightClick(e) {
+            e.preventDefault();
+            if (!drawMode) return;
+            const rect = canvas.getBoundingClientRect(); const scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
+            const canvasX = (e.clientX - rect.left) * scaleX, canvasY = (e.clientY - rect.top) * scaleY;
+            if (canvasX < LEFT_PADDING || canvasX > LEFT_PADDING + COLS*CELL_SIZE) return;
+            if (canvasY < TOP_PADDING || canvasY > TOP_PADDING + ROWS*CELL_SIZE) return;
+            const col = Math.floor((canvasX - LEFT_PADDING) / CELL_SIZE); const row = Math.floor((canvasY - TOP_PADDING) / CELL_SIZE);
+            if (col<0 || col>=COLS || row<0 || row>=ROWS) return;
+            const col1 = col+1, row1 = row+1;
+
+            if (currentSubmode === 'fill') {
+                grid[row][col] = false;
+                removeSegmentsThroughCell(col1, row1);
+                pushHistory(); render();
+                statusDiv.innerText = `擦除底纹: 第${col1}列 ${row1}行`;
+            } else if (currentSubmode === 'black') {
+                const segIndex = draftSegments.findIndex(s => s.col === col1 && row1 >= Math.min(s.startRow, s.endRow) && row1 <= Math.max(s.startRow, s.endRow));
+                if (segIndex !== -1) { draftSegments.splice(segIndex, 1); pushHistory(); render(); statusDiv.innerText = `已删除黑线段`; }
+            }
+        }
+
+        canvas.addEventListener('click', handleCanvasClick);
+        canvas.addEventListener('contextmenu', handleCanvasRightClick);
+
+        drawModeToggleBtn.addEventListener('click', ()=> setDrawMode(!drawMode));
+        submodeFill.addEventListener('click', ()=> { setSubmode('fill'); blackLineOptions.style.display='none'; autoGenerateWhiteBtn.disabled=true; autoGenerateBlackBtn.disabled=true; });
+        submodeWhite.addEventListener('click', ()=> { setSubmode('white'); blackLineOptions.style.display='none'; autoGenerateWhiteBtn.disabled=false; autoGenerateBlackBtn.disabled=true; });
+        submodeBlack.addEventListener('click', ()=> { setSubmode('black'); blackLineOptions.style.display='flex'; autoGenerateWhiteBtn.disabled=true; autoGenerateBlackBtn.disabled=false; });
+        undoBtn.addEventListener('click', undo); redoBtn.addEventListener('click', redo);
+        clearCurrentBtn.addEventListener('click', clearCurrent); clearAllBtn.addEventListener('click', clearAll);
+        autoGenerateWhiteBtn.addEventListener('click', autoGenerateWhiteLines);
+        autoGenerateBlackBtn.addEventListener('click', autoGenerateBlackLines);
+        saveAndRecognizeBtn.addEventListener('click', saveAndRecognize);
+        symmetryBtn.addEventListener('click', applySymmetry);
+        exportJsonBtn.addEventListener('click', ()=>{ const data = { grid: grid.map(r=>r.map(c=>c?1:0)), whiteLines, segments: allSegments }; const blob = new Blob([JSON.stringify(data)], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pattern.json'; a.click(); });
+        importJsonBtn.addEventListener('click', ()=> importFile.click());
+        importFile.addEventListener('change', (e)=>{ const file = e.target.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = (ev)=> { try { const data = JSON.parse(ev.target.result); grid = data.grid.map(r=>r.map(v=>!!v)); whiteLines = data.whiteLines; allSegments = data.segments; rebuildGroupsFromSegments(); draftSegments = []; render(); statusDiv.innerText = '📥 导入成功'; } catch(ex) { alert('无效文件'); } importFile.value = ''; }; reader.readAsText(file); });
+        playAllBtn.addEventListener('click', playAll); clearAnimationBtn.addEventListener('click', clearAnimation);
+        toggleHorzBtn.addEventListener('click', ()=> { showHorzAxis=!showHorzAxis; toggleHorzBtn.textContent=showHorzAxis?'⏻ 横中线':'☐ 横中线'; render(); });
+        toggleVertBtn.addEventListener('click', ()=> { showVertAxis=!showVertAxis; toggleVertBtn.textContent=showVertAxis?'⏻ 竖中线+边框':'☐ 竖中线+边框'; render(); });
+        togglePatternBtn.addEventListener('click', ()=> { showPattern=!showPattern; togglePatternBtn.textContent=showPattern?'🐦 纹样填充 (显示中)':'🐦 纹样填充 (已隐藏)'; togglePatternBtn.classList.toggle('active', showPattern); render(); });
+
+        // 纹样库 (同前)
+        function initLibrary() {
+            const stored = localStorage.getItem(LIBRARY_KEY);
+            if (stored) {
+                patternLibrary = JSON.parse(stored);
+                patternLibrary.forEach((item, idx) => { if (idx < 2) item.locked = true; else item.locked = false; });
+            } else {
+                const birdPattern = { name: '黎锦鸟纹图样', grid: birdGrid.map(r => r.map(c => c ? 1 : 0)), whiteLines: birdWhiteLines.map(r => [...r]), segments: birdSegments.map(s => ({...s})), locked: true };
+                const cowPattern = { name: '黎锦牛纹图样', grid: cowGrid.map(r => r.map(c => c ? 1 : 0)), whiteLines: cowWhiteLines.map(r => [...r]), segments: cowSegments.map(s => ({...s})), locked: true };
+                patternLibrary = [birdPattern, cowPattern];
+            }
+            localStorage.setItem(LIBRARY_KEY, JSON.stringify(patternLibrary));
+            renderLibrary();
+        }
+        function saveLibrary() { localStorage.setItem(LIBRARY_KEY, JSON.stringify(patternLibrary)); renderLibrary(); }
+        function addToLibrary(name, gridData, whiteLinesData, segmentsData) {
+            const isProtected = patternLibrary.length < 2;
+            patternLibrary.push({ name, grid: gridData, whiteLines: whiteLinesData, segments: segmentsData, locked: isProtected });
+            saveLibrary();
+        }
+        function updateLibraryItem(index, newData) { patternLibrary[index] = { ...patternLibrary[index], ...newData }; saveLibrary(); }
+        function deleteFromLibrary(index) {
+            const item = patternLibrary[index];
+            if (index < 2) {
+                const pwd = prompt('该纹样受保护，请输入密码才能删除：');
+                if (pwd !== PROTECTED_PASSWORD) { alert('密码错误，无法删除！'); return; }
+            } else { if (!confirm('确定要删除该纹样吗？')) return; }
+            patternLibrary.splice(index, 1);
+            patternLibrary.forEach((it, i) => { it.locked = i < 2; });
+            saveLibrary();
+        }
+        function renderLibrary() {
+            if (patternLibrary.length === 0) { libraryList.innerHTML = '<div style="color:#888; text-align:center; padding:8px;">暂无保存</div>'; return; }
+            let html = '';
+            patternLibrary.forEach((item, idx) => {
+                const lockIcon = item.locked ? '🔒' : '';
+                html += `<div class="library-item"><span class="lib-name" data-index="${idx}">${item.name} ${lockIcon}</span><div class="lib-actions"><button class="lib-btn" data-action="load" data-index="${idx}" title="加载">📂</button><button class="lib-btn" data-action="delete" data-index="${idx}" title="删除">🗑️</button></div></div>`;
+            });
+            libraryList.innerHTML = html;
+            document.querySelectorAll('.lib-name').forEach(el => el.addEventListener('click', (e)=> loadFromLibrary(e.target.dataset.index)));
+            document.querySelectorAll('[data-action="load"]').forEach(btn => btn.addEventListener('click', (e)=> loadFromLibrary(e.target.dataset.index)));
+            document.querySelectorAll('[data-action="delete"]').forEach(btn => btn.addEventListener('click', (e)=> deleteFromLibrary(e.target.dataset.index)));
+        }
+        function loadFromLibrary(index) {
+            const item = patternLibrary[index];
+            grid = item.grid.map(r=>r.map(v=>!!v));
+            whiteLines = item.whiteLines.map(r=>[...r]);
+            allSegments = item.segments.map(s=>({...s}));
+            rebuildGroupsFromSegments();
+            draftSegments = [];
+            render();
+            statusDiv.innerText = `📚 已加载 “${item.name}”`;
+        }
+
+        initLibrary();
+        saveToLibraryBtn.addEventListener('click', ()=> {
+            const name = patternNameInput.value.trim() || '未命名';
+            const existingIdx = patternLibrary.findIndex(item => item.name === name);
+            if (existingIdx !== -1) {
+                if (existingIdx < 2) {
+                    const pwd = prompt(`“${name}”是受保护纹样，请输入密码以覆盖：`);
+                    if (pwd !== PROTECTED_PASSWORD) { alert('密码错误，无法覆盖！'); return; }
+                } else { if (!confirm(`纹样“${name}”已存在，是否覆盖？`)) return; }
+                updateLibraryItem(existingIdx, { grid: grid.map(r=>r.map(c=>c?1:0)), whiteLines: whiteLines.map(r=>[...r]), segments: allSegments.map(s=>({...s})) });
+                statusDiv.innerText = `💾 已覆盖 “${name}”`;
+            } else {
+                addToLibrary(name, grid.map(r=>r.map(c=>c?1:0)), whiteLines.map(r=>[...r]), allSegments.map(s=>({...s})));
+                statusDiv.innerText = `💾 已保存 “${name}”`;
+            }
+        });
+
+        window.addEventListener('keydown', (e) => { if(drawMode) { if(e.ctrlKey && e.key==='z') { e.preventDefault(); undo(); } else if(e.ctrlKey && (e.key==='y' || (e.shiftKey && e.key==='Z'))) { e.preventDefault(); redo(); } } });
+
+        loadDefault();
+        setDrawMode(false); render(); initStitchButtons();
+    })();
+</script>
+</body>
+</html>
